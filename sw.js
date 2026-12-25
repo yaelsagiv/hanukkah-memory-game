@@ -12,7 +12,7 @@
    כשמעדכנים קבצים במאגר – מעלים את מספר הגרסה ב-CACHE_VERSION.
    ========================================================= */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const APP_CACHE = `hanukkah-app-${CACHE_VERSION}`;
 const FONT_CACHE = 'hanukkah-fonts';
 

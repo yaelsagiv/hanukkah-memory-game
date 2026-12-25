@@ -215,14 +215,18 @@ h1 {
   background: var(--blue);
   border-color: var(--blue-dark);
   box-shadow: 0 var(--lift) 0 var(--blue-dark);
-  display: grid; place-items: center;
 }
 .back::before {
   content: ""; position: absolute; top: 8%; right: 8%; bottom: 8%; left: 8%;
   border: 2px dashed rgba(255,255,255,.45);
   border-radius: calc(var(--cs) * .1);
 }
-.back svg { width: calc(var(--cs) * .5); height: calc(var(--cs) * .5); }
+/* מרכוז absolute – ב-Safari ישן מרכוז עם grid הצמיד את המגן לראש הקלף */
+.back svg {
+  position: absolute; top: 50%; left: 50%;
+  width: calc(var(--cs) * .5); height: calc(var(--cs) * .5);
+  margin: calc(var(--cs) * -.25) 0 0 calc(var(--cs) * -.25);
+}
 
 /* פני הקלף */
 .front {
@@ -252,7 +256,7 @@ h1 {
 /* קלף אות */
 .front .letter {
   flex: 1;
-  display: grid; place-items: center;
+  display: flex; align-items: center; justify-content: center;
   font-weight: 800;
   font-size: calc(var(--cs) * .62);
   line-height: 1;
