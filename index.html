@@ -177,7 +177,9 @@ h1 {
 .card {
   width: var(--cw);
   height: var(--ch);
-  perspective: 900px;
+  position: relative;
+  display: block;
+  -webkit-appearance: none; appearance: none;
   border: none; background: none; padding: 0;
   font: inherit;
   cursor: pointer;
@@ -187,21 +189,26 @@ h1 {
 .card:not(.matched):not(.flipped):active { transform: translateY(3px); }
 .card:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 12px; }
 
-.inner {
-  position: relative; width: 100%; height: 100%;
-  transform-style: preserve-3d;
-  transition: transform .5s cubic-bezier(.4,.2,.2,1);
-}
-.card.flipped .inner, .card.matched .inner { transform: rotateY(180deg); }
+/*
+  היפוך שמתאים גם ל-Safari באייפד: כל צד של הקלף מסתובב בנפרד,
+  ובאמצע הסיבוב (כשהקלף "על הצד") מחליפים ביניהם עם opacity.
+  בכוונה בלי preserve-3d ובלי backface-visibility, שמשתבשים ב-Safari.
+*/
+.inner { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 
 .face {
   position: absolute;
-  inset: 0 0 var(--lift) 0;     /* מקום ל"תחתית" המדבקה */
+  top: 0; right: 0; left: 0;
+  bottom: var(--lift);          /* מקום ל"תחתית" המדבקה */
   border-radius: calc(var(--cs) * .16);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   border: 2px solid;
+  transition: transform .5s ease-in-out, opacity 0s linear .25s,
+              background .3s, border-color .3s, box-shadow .3s;
 }
+.back  { transform: perspective(900px) rotateY(0deg);    opacity: 1; }
+.front { transform: perspective(900px) rotateY(-180deg); opacity: 0; }
+.card.flipped .back,  .card.matched .back  { transform: perspective(900px) rotateY(180deg); opacity: 0; }
+.card.flipped .front, .card.matched .front { transform: perspective(900px) rotateY(0deg);   opacity: 1; }
 
 /* גב הקלף – כחול שטוח עם מגן דוד לבן */
 .back {
@@ -211,7 +218,7 @@ h1 {
   display: grid; place-items: center;
 }
 .back::before {
-  content: ""; position: absolute; inset: 8%;
+  content: ""; position: absolute; top: 8%; right: 8%; bottom: 8%; left: 8%;
   border: 2px dashed rgba(255,255,255,.45);
   border-radius: calc(var(--cs) * .1);
 }
@@ -219,16 +226,15 @@ h1 {
 
 /* פני הקלף */
 .front {
-  transform: rotateY(180deg);
   background: var(--paper);
   border-color: var(--line);
   box-shadow: 0 var(--lift) 0 var(--line);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 5% 4% 4%;
-  transition: background .3s, border-color .3s, box-shadow .3s;
+  padding: calc(var(--cs) * .05) calc(var(--cs) * .04) calc(var(--cs) * .04);
 }
-.front .art { flex: 1; width: 100%; min-height: 0; display: grid; place-items: center; }
-.front .art svg { width: 100%; height: 100%; max-width: calc(var(--cs) * .82); }
+/* האיור ממוקם absolute כדי שגובהו לא יגלוש על השם ב-Safari */
+.front .art { flex: 1 1 0%; width: 100%; min-height: 0; position: relative; }
+.front .art svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .front .name {
   color: var(--ink);
   font-weight: 700;
@@ -275,15 +281,21 @@ h1 {
 }
 
 @keyframes matchPop {
-  0%   { transform: rotateY(180deg) scale(1); }
-  40%  { transform: rotateY(180deg) scale(1.1); }
-  100% { transform: rotateY(180deg) scale(1); }
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
 }
 @keyframes wobble { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 
 /* ---------- מסכים גדולים: כותרת ומרווחים נדיבים יותר ---------- */
 @media (min-width: 760px) {
-  .app { padding: 12px 20px 16px; }
+  .app {
+    padding:
+      max(12px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
   h1 { display: block; }
   .brand .logo { width: 44px; height: 44px; }
   .level-btn { font-size: 1.05rem; min-height: 46px; }
@@ -298,10 +310,10 @@ h1 {
 }
 
 /* ---------- חגיגת סיום ---------- */
-#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+#confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
 
 .overlay {
-  position: fixed; inset: 0; z-index: 10;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10;
   background: rgba(255,255,255,.88);
   display: grid; place-items: center;
   padding: 16px;
@@ -344,7 +356,7 @@ h1 {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .inner { transition-duration: .2s; }
+  .face { transition: none; }
   .card.matched .inner, .win-card .mascot, .brand .logo { animation: none; }
 }
 </style>
